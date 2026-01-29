@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetailBuddy – Purchase History</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #f4f6f9);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    main { flex: 1; }
+
+    .table-container {
+        background: #ffffffcc;
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        padding: 30px;
+        margin-top: 40px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .heading {
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 5px rgba(230, 241, 15, 1);
+    }
+
+    .heading2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #000;
+        margin-bottom: 20px;
+    }
+
+    .table thead {
+        background: linear-gradient(90deg, #007bff, #00c4ff);
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(0, 196, 255, 0.1);
+    }
+
+    .amount-cell {
+        font-weight: 600;
+        color: #28a745;
+    }
+
+    .tax-cell {
+        font-weight: 600;
+        color: #d9534f;
+    }
+
+    .summary-box {
+        background: #e0f7fa;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-top: 10px;
+        box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+    }
+</style>
+</head>
+
+<body>
+
+    {% include "header.html" %}
+
+<main class="container">
+    <div class="table-container">
+        <div class="heading">RetailBuddy Purchase History</div>
+        <h3 class="heading2">Purchased Items</h3>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>Barcode</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Amount (₹)</th>
+                        <th>Tax (₹)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for p in Items %}
+                    <tr>
+                        <td>{{ p.barcode }}</td>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.quantity }}</td>
+                        <td class="amount-cell">{{ p.amount }}</td>
+                        <td class="tax-cell">{{ p.tax }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No purchase history found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if sum and tax %}
+        <div class="summary-box">
+            Total Amount: <span class="amount-cell">₹{{ sum }}</span> &nbsp;&nbsp; | &nbsp;&nbsp;
+            Total Tax: <span class="tax-cell">₹{{ tax }}</span>
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+{% include "footer.html" %}
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RetailBuddy Inventory System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #e0f7fa, #f4f6f9);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    main {
+        flex: 1;
+    }
+
+    .table-container {
+        background: #ffffffcc;
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        padding: 30px;
+        margin-top: 40px;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .heading {
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px 5px rgba(230, 241, 15, 1);
+    }
+
+    .heading-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .heading2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .search-box {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-box input {
+        border-radius: 8px;
+        border: 1px solid #0d6efd;
+        padding: 7px 12px;
+        width: 220px;
+        transition: 0.3s;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        box-shadow: 0 0 8px #7bbdff;
+        border-color: #007bff;
+    }
+
+    .search-box button {
+        border-radius: 8px;
+        padding: 7px 15px;
+    }
+
+    .table thead {
+        background: linear-gradient(90deg, #007bff, #00c4ff);
+        color: #fff;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .table tbody tr:hover {
+        background-color: rgba(0, 196, 255, 0.1);
+        transition: 0.2s;
+    }
+
+    .amount-cell {
+        font-weight: 600;
+        color: #28a745;
+        margin-right: 120px;
+    }
+</style>
+</head>
+
+<body>
+    {% include "header.html" %}
+
+<main class="container">
+    <div class="table-container">
+
+        <div class="heading">RetailBuddy Inventory System</div>
+
+        <!-- Heading + Search Box -->
+        <div class="heading-row">
+            <h3 class="heading2">Item List</h3>
+
+            <!-- Search Form -->
+            <form class="search-box" method="POST">
+                {% csrf_token %}
+                <input type="text" name="search" placeholder="Search item...">
+                <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead>
+                    <tr>
+                        <th>Barcode</th>
+                        <th>Item Name</th>
+                        <th>Stock</th>
+                        <th>Cost Price (₹)</th>
+                        <th>Profit (%)</th>
+                        <th>Tax (%)</th>
+                        <th>One Unit Amount (₹)</th>
+                        <th>Total Amount (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in Items %}
+                    <tr>
+                        <td>{{ item.barcode }}</td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.stock }}</td>
+                        <td>{{ item.costprice }}</td>
+                        <td>{{ item.profit }}</td>
+                        <td>{{ item.tax }}</td>
+                        <td class="amount-cell">{{ item.amount }}</td>
+                        <td class="amount-cell">{{ item.total }}</td>
+                        <td>
+                            <a href="{% url "RemoveView" item.barcode %}" class="btn btn-danger btn-sm">
+                                Remove
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9">No items available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if sum %}
+        <div class="mt-3 p-3 text-end" style="font-weight: 700; font-size: 1.1rem;">
+            Total Inventory Cost:
+            <span class="amount-cell">₹{{ sum }}</span>
+            <br>
+            <span class="amount-cell">{{ words }}</span>
+
+        </div>
+        {% endif %}
+
+    </div>
+</main>
+
+{% include "footer.html" %}
+
+</body>
+</html>
+
+<script>
+  document.addEventListener("keydown", function (event) {
+    const searchInput = document.querySelector('input[name="search"]');
+    const searchForm = document.querySelector('.search-box');
+
+    // ENTER → Submit search
+    if (event.key === "Enter") {
+      // If focus is NOT inside textarea or input other than search
+      if (document.activeElement === searchInput) {
+        event.preventDefault();
+        searchForm.submit();
+      }
+    }
+
+    // S key → Focus search input
+    if (event.key.toLowerCase() === "s" && event.ctrlKey && !event.altKey) {
+      // Prevent typing 's' elsewhere
+      event.preventDefault();
+      searchInput.focus();
+    }
+  });
+</script>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css"
+    />
+
+    <style>
+      body {
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .card {
+        border-radius: 20px;
+        padding: 30px;
+        background: #ffffff;
+        margin-top: 50px;
+      }
+
+      .form-control {
+        height: 50px;
+        border-radius: 10px;
+        border: 1px solid #b0bec5;
+        transition: 0.2s ease-in-out;
+      }
+
+      .form-control:focus {
+        border-color: #1976d2;
+        box-shadow: 0 0 5px rgba(25, 118, 210, 0.4);
+      }
+
+      .btn {
+        padding: 10px 25px;
+        font-size: 16px;
+        border-radius: 10px;
+      }
+
+      .btn-primary {
+        background-color: #1976d2;
+        border: none;
+      }
+
+      .btn-primary:hover {
+        background-color: #1259a4;
+      }
+
+      .btn-danger {
+        background-color: #e53935;
+        border: none;
+      }
+
+      .btn-danger:hover {
+        background-color: #b71c1c;
+      }
+
+      .print-btn,
+      .print-btn2,
+      .print-btn3 {
+        display: inline-block;
+        color: white !important;
+        padding: 12px 28px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 12px;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(30, 136, 229, 0.4);
+        transition: 0.25s ease-in-out;
+      }
+
+      .print-btn {
+        background: linear-gradient(135deg, #42a5f5, #1e88e5);
+      }
+
+      .print-btn:hover {
+        background: linear-gradient(135deg, #1e88e5, #1565c0);
+        box-shadow: 0 6px 18px rgba(21, 101, 192, 0.5);
+        transform: translateY(-2px);
+      }
+
+      .print-btn2 {
+        background: linear-gradient(135deg, #68c54fff, #026604ff);
+      }
+
+      .print-btn2:hover {
+        background: linear-gradient(135deg, #54a73eff, #187619ff);
+        box-shadow: 0 6px 18px rgba(6, 111, 43, 0.5);
+        transform: translateY(-2px);
+      }
+
+      .print-btn3 {
+        background: linear-gradient(135deg, #bc0f0fff, #f30404ff);
+      }
+
+      .print-btn3:hover {
+        background: linear-gradient(135deg, #cd0d0dff, #9d0707ff);
+        box-shadow: 0 6px 18px rgba(230, 81, 0, 0.5);
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+
+  <body>
+    {% include 'header.html' %} {% if Error %}
+    <script>
+      alert("Order Quantity > Stock");
+    </script>
+    {% endif %}
+
+    <!-- Invoice Form Section -->
+    <div
+      class="container d-flex justify-content-center align-items-center"
+      style="flex: 1"
+    >
+      <div class="card shadow-lg" style="max-width: 450px; width: 100%">
+        <h3 class="text-center mb-4 fw-bold">Create Invoice</h3>
+
+        <form method="POST">
+          {% csrf_token %}
+          <div class="mb-3 d-flex gap-2">
+            <div style="flex: 2">
+              <label class="form-label fw-semibold">Barcode Number</label>
+              <input
+                type="text"
+                name="barcode"
+                class="form-control"
+                placeholder="Enter Barcode Number"
+                required
+              />
+            </div>
+
+            <div style="flex: 1">
+              <label class="form-label fw-semibold">Quantity</label>
+              <input
+                type="number"
+                name="quantity"
+                class="form-control"
+                value="1"
+                min="1"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="submit" class="btn btn-primary">Add To Invoice</button>
+            <button type="reset" class="btn btn-danger">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="container mt-5">
+      <h4 class="fw-bold">Invoice Items</h4>
+
+      <table class="table table-bordered table-striped mt-3">
+        <thead class="table-dark">
+          <tr>
+            <th>HSN Number</th>
+            <th>Item Name</th>
+            <th>Quantity</th>
+            <th>Tax</th>
+            <th>Total Amount</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for inv in items %}
+          <tr>
+            <td>{{ inv.0 }}</td>
+            <td>{{ inv.1 }}</td>
+            <td>{{ inv.4 }}</td>
+            <td>₹{{ inv.2 }}</td>
+            <td>₹{{ inv.3 }}</td>
+            <td>
+              <a
+                href="{% url 'DeleteView' inv.0 %}"
+                class="btn btn-sm btn-danger"
+              >
+                Delete
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center">No items added yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <h4 class="text-end fw-bold mt-3">Total Amount : ₹ {{ Total }}</h4>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="text-center mt-4 mb-5">
+      <a href="{% url 'SaveView' %}" class="print-btn2">Generate Invoice</a>
+      <a href="{% url 'PrintView' %}" class="print-btn" target="_blank">
+        🧾 Print Previous Invoice
+      </a>
+      <a href="{% url "ClearView" %}" class="print-btn3"> Cancel Invoice </a>
+    </div>
+
+    {% include "footer.html" %}
+  </body>
+</html>
+
+<script>
+  document.addEventListener("keydown", function (event) {
+    const barcodeInput = document.querySelector('input[name="barcode"]');
+    const addBtn = document.querySelector('button[type="submit"]');
+    const generateBtn = document.querySelector('.print-btn2');
+    const cancelBtn = document.querySelector('.print-btn3');
+    const printBtn = document.querySelector('.print-btn');
+
+    // ENTER → Add to Invoice
+    if (event.key === "Enter") {
+      event.preventDefault(); // prevent form auto submit
+      addBtn.click();
+    }
+
+    // CTRL + TAB → Focus Barcode Field
+    if (event.ctrlKey && event.key === "s") {
+      event.preventDefault();
+      barcodeInput.focus();
+    }
+
+    // CTRL + G → Generate Invoice
+    if (event.ctrlKey && event.key.toLowerCase() === "g") {
+      event.preventDefault();
+      generateBtn.click();
+    }
+
+    // CTRL + C → Cancel Invoice
+    if (event.ctrlKey && event.key.toLowerCase() === "c") {
+      event.preventDefault();
+      cancelBtn.click();
+    }
+
+    // CTRL + P → Print Previous Invoice
+    if (event.ctrlKey && event.key.toLowerCase() === "r") {
+      event.preventDefault(); // override browser print
+      printBtn.click();
+    }
+  });
+</script>
+
