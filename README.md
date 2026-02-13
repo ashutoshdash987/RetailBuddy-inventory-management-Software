@@ -76,11 +76,10 @@
 <h2>📌 Author</h2>
 <p>
   <b>Ashutosh Dash</b><br/>
-  Software Engineer | Data Analytics & Machine Learning Enthusiast
 </p>
 
 <hr/>
 
 <p align="center">
-  ⭐ If you like this project, consider starring the repository!
+  🚀 Keep Learning, Keep Growing
 </p>
